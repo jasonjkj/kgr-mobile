@@ -3,7 +3,7 @@
 本文档说明三个发布出口的操作方式，命令均基于仓库现有配置：
 
 - Expo 安卓 APK：EAS 云打包（本仓）
-- APK 产物：GitHub Release（私有源码仓）
+- APK 产物：GitHub Release（维护者仓库）
 - 微信小程序：微信开发者工具编译与上传（小程序版独立仓库）
 
 ---
@@ -26,7 +26,7 @@
   ```
 
 - `eas.json` 要求 EAS CLI `>= 16.0.0`，使用 `npx eas-cli@latest` 即可满足。
-- 项目已关联 EAS（`app.json` 的 `extra.eas.projectId` 已配置），无需再执行 `eas init`。
+- 本仓（公开镜像）不包含 EAS 项目绑定（`app.json` 无 `extra.eas.projectId`）；首次打包请先执行 `npx eas-cli@latest init` 关联你自己的 EAS 项目。
 - 检查 `eas.json` 中 APK 对应的 profile：
 
   | profile | 用途 | 关键配置 |
@@ -82,15 +82,15 @@ npx eas-cli@latest build --platform android --profile preview
 
 ### 1. 确认仓库可见性
 
-- 默认在**私有源码仓**发布，不要在未确认的情况下发布到公开镜像仓。
-- 发布前先确认当前仓库是私有的（`gh` 或 GitHub 网页均可查看）：
+- 本仓只同步源码与使用文档，不放 APK 等签名产物与内部发布说明。
+- 如需发布 APK，请在你自己维护的仓库中操作；发布前先确认仓库可见性与权限（`gh` 或 GitHub 网页均可查看）：
 
   ```bash
   git remote -v
   gh repo view --json isPrivate,nameWithOwner
   ```
 
-- 若 `isPrivate` 为 `false`，先停止并确认是否确实要公开 APK 与发布说明。
+- 若 `isPrivate` 为 `false`，先确认是否确实要公开 APK 与发布说明。
 
 ### 2. 打版本号与标签
 
@@ -128,7 +128,7 @@ gh release create v1.0.0 <apk-file>.apk \
 
 ### 5. 注意事项
 
-- **区分私有仓与公开仓**：APK、Release 说明只发私有仓；公开镜像仓（如 `kgr-mobile`）只同步源码，不放签名产物与内部说明。
+- **发布范围**：签名产物与内部发布说明不入本仓（`kgr-mobile` 只同步源码与使用文档），请放到你自己的维护仓或 Release。
 - **不泄露敏感信息**：
   - 不提交或上传签名 keystore、`credentials.json`、`.env`、EAS / GitHub Token。
   - 发布说明与截图中不出现账号、邮箱、token、`eas projectId` 等敏感值。
